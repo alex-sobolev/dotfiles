@@ -103,3 +103,20 @@ vim.opt.foldlevel = 99 -- Keep all folds open by default
 vim.opt.splitbelow = true -- Horizontal splits open below
 vim.opt.splitright = true -- Vertical splits open to the right
 
+-- JSON-with-comments config files, matching Mitos's jsonc list. nvim already maps
+-- tsconfig*.json / jsconfig*.json / *.jsonc to jsonc. jsonc is formatted with
+-- prettier_d (efm), because fixjson, used for plain json, deletes comments.
+vim.filetype.add({
+	extension = {
+		["code-workspace"] = "jsonc",
+		["code-snippets"] = "jsonc",
+	},
+	filename = {
+		[".eslintrc.json"] = "jsonc",
+		["devcontainer.json"] = "jsonc",
+		[".devcontainer.json"] = "jsonc",
+	},
+	pattern = {
+		[".*/%.vscode/[^/]*%.json"] = "jsonc",
+	},
+})

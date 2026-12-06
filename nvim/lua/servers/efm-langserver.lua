@@ -64,7 +64,7 @@ return function(capabilities)
 				javascript = { prettier_d },
 				javascriptreact = { prettier_d },
 				json = { fixjson },
-				jsonc = { fixjson },
+				jsonc = { prettier_d },
 				lua = { luacheck, stylua },
 				markdown = { prettier_d },
 				python = { ruff, ruff_formatter },

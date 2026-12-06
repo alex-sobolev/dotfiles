@@ -103,10 +103,18 @@ tool is on `PATH`. Install only the ones for languages you actually use.
 | `clang-format` | c, cpp                 | brew   | `brew bundle` (in Brewfile.nvim)             |
 | `cpplint`      | c, cpp                 | uv     | `uv tool install cpplint`                    |
 | `ruff`         | python (lint + format) | uv     | `uv tool install ruff` — one binary, replaces flake8 + black |
-| `prettier_d`   | css/html/json/md/js/ts/svelte/vue | Mason | in the `:MasonInstall` line above        |
+| `prettier_d`   | css/html/jsonc/md/js/ts/svelte/vue | Mason | in the `:MasonInstall` line above       |
 | `fixjson`      | json                   | Mason  | in the `:MasonInstall` line above            |
 | `gofumpt`      | go                     | go     | `go install mvdan.cc/gofumpt@latest`         |
 | `go_revive`    | go                     | go     | `go install github.com/mgechev/revive@latest` |
+
+> **json vs jsonc:** `fixjson` deletes comments, so it only formats plain `json`
+> (where it also fixes trailing commas and keeps the file's indent). JSON files
+> that allow comments are `jsonc` and go through `prettier_d`, which keeps them.
+> nvim maps `tsconfig*.json`, `jsconfig*.json` and `*.jsonc` to `jsonc` itself.
+> `lua/config/options.lua` adds `.vscode/*.json`, `.eslintrc.json`,
+> `devcontainer.json`, `*.code-workspace` and `*.code-snippets`, the same list
+> Mitos uses.
 
 > The brew tools are in `Brewfile.nvim`. The web tools (`prettierd`/`fixjson`, plus the
 > `eslint-lsp` server) go through **Mason** so they survive `nvm` Node-version switches — a global
