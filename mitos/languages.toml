@@ -145,14 +145,21 @@ formatter = { command = "prettierd", args = ["%{file_path_absolute}", "--config-
 # prettierd instead, because fixjson deletes comments. The json server's own
 # formatter is off: it strips the final newline, and Mitos falls back to it
 # when the formatter fails.
+# json has no root markers of its own, so its LSP root would be the workspace
+# (git) root. When the eslint config lives in a subfolder (e.g. web/ next to a
+# backend), eslint then never starts for json while it does for ts. Rooting
+# json at the outermost folder with an eslint config fixes that, like nvim's
+# search upward from the file.
 [[language]]
 name = "json"
+roots = ["eslint.config.{js,mjs,cjs,ts,mts,cts}", ".eslintrc", ".eslintrc.{js,cjs,json,yaml,yml}"]
 language-servers = ["vscode-eslint-language-server", { name = "vscode-json-language-server", except-features = ["format"] }]
 code-actions-on-save = ["source.fixAll.eslint"]
 formatter = { command = "fixjson" }
 
 [[language]]
 name = "jsonc"
+roots = ["eslint.config.{js,mjs,cjs,ts,mts,cts}", ".eslintrc", ".eslintrc.{js,cjs,json,yaml,yml}"]
 language-servers = ["vscode-eslint-language-server", { name = "vscode-json-language-server", except-features = ["format"] }]
 code-actions-on-save = ["source.fixAll.eslint"]
 formatter = { command = "prettierd", args = ["%{file_path_absolute}", "--config-precedence=prefer-file"] }

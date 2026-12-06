@@ -78,9 +78,19 @@ i18n-json's sorted keys.
 - **Fix on save**: those filetypes set
   `code-actions-on-save = ["source.fixAll.eslint"]`, so every `:w` applies
   eslint's fixes before writing. A slow or failed fix doesn't block the save.
-- **Monorepos**: unlike nvim, which looks for the eslint config upward from the
-  file, Mitos checks only the outermost `package.json` folder. A config that
-  exists only inside a sub-package doesn't start eslint.
+- **Which folder is checked**: nvim looks for the eslint config upward from the
+  file. Mitos checks one folder, the file's LSP root:
+  - js / ts: the outermost `package.json` folder.
+  - json / jsonc: the outermost folder with an eslint config (`roots` in
+    `languages.toml`). Without this, json has no root markers and falls back to
+    the git root. In a repo like `backend/` + `web/` (eslint config and
+    `package.json` only in `web/`), eslint then started for `web/**/*.ts` but
+    never for `web/**/en.json`: no squiggles, no sorting on save.
+  - Still not covered: a monorepo whose root has a `package.json` but no eslint
+    config, with configs only in the packages. eslint doesn't start for js / ts
+    there.
+- **Save vs `:format`**: eslint fixes run on `:w` (`code-actions-on-save`).
+  `:format` only runs the formatter. nvim has no separate format key either.
 
 Two Mitos quirks the config works around:
 
