@@ -1,6 +1,6 @@
 # dotfiles
 
-My personal dotfiles — configs for Neovim, Helix, Mitos, Zed, and Ghostty.
+My personal dotfiles — configs for Neovim, Helix, Mitos, Zed, Ghostty, and Rex.
 
 This is a normal git repo: the config files live **right here** in the repo,
 and are symlinked into `~/.config/` so each app finds them.
@@ -11,6 +11,7 @@ and are symlinked into `~/.config/` so each app finds them.
 ├── helix/       ->  ~/.config/helix
 ├── mitos/       ->  ~/.config/mitos
 ├── ghostty/     ->  ~/.config/ghostty
+├── rex/         ->  ~/.config/rex
 ├── zed/         ->  ~/.config/zed
 ├── install.sh        (creates those symlinks; takes app names as args)
 ├── Brewfile          (aggregator: installs all of the below)
@@ -18,12 +19,14 @@ and are symlinked into `~/.config/` so each app finds them.
 ├── Brewfile.helix    (helix-only brew deps)
 ├── Brewfile.mitos    (mitos-only brew deps)
 ├── Brewfile.ghostty  (ghostty-only brew deps: the font)
+├── Brewfile.rex      (rex-only brew deps: the font)
 ├── Brewfile.zed      (zed-only brew deps: the font)
 ├── .gitignore
 ├── README.md
 ├── nvim.md      (Neovim-specific docs: system deps, Mason packages, efm tools)
 ├── helix.md     (Helix-specific docs: language servers, themes)
-└── mitos.md     (Mitos-specific docs: servers, eslint + prettier on save, upgrading)
+├── mitos.md     (Mitos-specific docs: servers, eslint + prettier on save, upgrading)
+└── rex.md       (Rex-specific docs: init.lua, GUI settings checklist, theme import)
 ```
 
 ## What's in here
@@ -35,6 +38,7 @@ and are symlinked into `~/.config/` so each app finds them.
 | **Mitos**   | `mitos/`   | Helix fork (`ms`); same layout as `helix/`, migrated to Mitos option names — details in [mitos.md](mitos.md) |
 | **Zed**     | `zed/`     | `settings.json`, `keymap.json`; editor extensions auto-install via `auto_install_extensions` |
 | **Ghostty** | `ghostty/` | terminal config (`config`)                         |
+| **Rex**     | `rex/`     | `init.lua` (shortcuts); GUI settings aren't files, so they're a checklist — details in [rex.md](rex.md) |
 
 ## Setup on a new machine
 
@@ -53,6 +57,7 @@ brew bundle --file Brewfile.nvim  && ./install.sh nvim      # just Neovim
 brew bundle --file Brewfile.helix && ./install.sh helix     # just Helix
 brew bundle --file Brewfile.mitos && ./install.sh mitos     # just Mitos
 brew bundle --file Brewfile.ghostty && ./install.sh ghostty # just Ghostty (font)
+brew bundle --file Brewfile.rex   && ./install.sh rex       # just Rex (font)
 brew bundle --file Brewfile.zed   && ./install.sh zed       # just Zed (font)
 ```
 
@@ -61,8 +66,8 @@ brew bundle --file Brewfile.zed   && ./install.sh zed       # just Zed (font)
 - **brew tools** — leaf CLI binaries the configs shell out to (`tree-sitter-cli`,
   `fzf`, `ripgrep`, `fd`, linters/formatters, …). They're split per tool:
   `Brewfile.nvim` (most of them), `Brewfile.helix`, `Brewfile.mitos`,
-  `Brewfile.ghostty`, `Brewfile.zed` — the root `Brewfile` just includes all
-  five, so plain `brew bundle` still installs everything.
+  `Brewfile.ghostty`, `Brewfile.rex`, `Brewfile.zed` — the root `Brewfile`
+  just includes all six, so plain `brew bundle` still installs everything.
 - **node / rust** — deliberately **not** in the Brewfile; install via your own
   version manager (`nvm`, `rustup`). Homebrew still installs its own `node` as a
   dependency of the Helix/Mitos language servers and `prettierd`. Those run on
@@ -74,7 +79,7 @@ see **[nvim.md](nvim.md)**.
 
 ### Terminal: Ghostty (install it yourself)
 
-Ghostty is the terminal app these configs target, but it's deliberately left out
+Ghostty is one of the two terminals these configs cover, but it's deliberately left out
 of `brew bundle` so you can install it however you prefer:
 
 ```sh
@@ -87,6 +92,22 @@ any other macOS app. Either way, the `ghostty/` config in this repo applies once
 
 The font it uses (`JetBrainsMono Nerd Font`) **is** in `Brewfile.ghostty`
 (`cask "font-jetbrains-mono-nerd-font"`), so `brew bundle` installs it for you.
+
+### Terminal: Rex (install it yourself)
+
+Same deal as Ghostty — the app itself is left out of `brew bundle`:
+
+```sh
+brew install --cask rex-app        # via Homebrew
+```
+
+Or download it from <https://www.superlogical.com/rex>. The `rex/` config
+(`init.lua`) applies once `./install.sh` has symlinked it into `~/.config/rex`.
+
+Most Rex settings live in its Settings window, not in a file, so they can't be
+symlinked. [rex.md](rex.md) has the checklist to set them by hand, and how to
+import the Kanagawa Wave theme from Ghostty. Its font (`JetBrainsMono Nerd Font
+Mono`) comes from the same cask as Ghostty's and is in `Brewfile.rex`.
 
 ### Editor: Zed (install it yourself)
 
@@ -188,7 +209,7 @@ let the machine layer its own changes on top.
 
 The usual trick is an **untracked** local file the app loads if present — but
 that only works where the config format can express "load this, and carry on if
-it's missing". Two of these five can:
+it's missing". Three of these six can:
 
 - **Ghostty** — `config-file = ?local` (already in `ghostty/config`); just create
   an untracked `~/.config/ghostty/local`. The `?` makes it optional, and it's
@@ -196,6 +217,10 @@ it's missing". Two of these five can:
 - **Neovim** — `pcall(require, "local")` at the end of `init.lua` loads an
   untracked `nvim/lua/local.lua`; `pcall` swallows the error when it's absent.
   See [nvim.md](nvim.md#per-machine-overrides).
+- **Rex** — the same `pcall(require, "local")` at the end of `rex/init.lua`
+  loads an untracked `rex/local.lua`. This only covers `init.lua` (shortcuts);
+  settings changed in Rex's Settings window are per-machine already. See
+  [rex.md](rex.md#per-machine-overrides).
 
 The other three have no include directive, so a gitignored `local` file would
 simply never be read:
