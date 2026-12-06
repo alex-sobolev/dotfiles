@@ -23,7 +23,7 @@ and are symlinked into `~/.config/` so each app finds them.
 ├── README.md
 ├── nvim.md      (Neovim-specific docs: system deps, Mason packages, efm tools)
 ├── helix.md     (Helix-specific docs: language servers, themes)
-└── mitos.md     (Mitos-specific docs: eslint + prettier on save, tsc gotcha, upgrading)
+└── mitos.md     (Mitos-specific docs: servers, eslint + prettier on save, upgrading)
 ```
 
 ## What's in here
@@ -62,10 +62,12 @@ brew bundle --file Brewfile.zed   && ./install.sh zed       # just Zed (font)
   `fzf`, `ripgrep`, `fd`, linters/formatters, …). They're split per tool:
   `Brewfile.nvim` (most of them), `Brewfile.helix`, `Brewfile.mitos`,
   `Brewfile.ghostty`, `Brewfile.zed` — the root `Brewfile` just includes all
-  five, so plain
-  `brew bundle` still installs everything.
+  five, so plain `brew bundle` still installs everything.
 - **node / rust** — deliberately **not** in the Brewfile; install via your own
-  version manager (`nvm`, `rustup`).
+  version manager (`nvm`, `rustup`). Homebrew still installs its own `node` as a
+  dependency of the Helix/Mitos language servers and `prettierd`. Those run on
+  it, separately from nvm, which is why switching Node versions doesn't break
+  them.
 
 The full per-tool breakdown (what needs which binary and why) is nvim-specific —
 see **[nvim.md](nvim.md)**.
@@ -113,18 +115,21 @@ All nvim-specific docs live in **[nvim.md](nvim.md)**:
 
 All Helix-specific docs live in **[helix.md](helix.md)**:
 
-- the language servers it expects on `PATH` and how to install them (`npm i -g …`),
+- the language servers it expects on `PATH` (all from brew, so nvm Node switches
+  don't break them),
 - why there is no ESLint / Prettier setup (JS/TS linting lives in nvim).
 
 ## Mitos
 
 All Mitos-specific docs live in **[mitos.md](mitos.md)**:
 
-- the language servers (same as Helix) and the `tsc` vs
+- the language servers (brew, plus two from brew's own npm) and the `tsc` vs
   `typescript-language-server` pin,
 - the eslint setup (per-project eslint resolution + fix on save, which Helix
-  can't do),
-- Prettier on save via `prettierd` (same filetypes and order as nvim),
+  can't do), on the same filetypes as nvim, JSON included,
+- Prettier on save via `prettierd`, and `fixjson` for JSON (same filetypes and
+  order as nvim),
+- Tailwind and Emmet completion, and trailing-whitespace trimming on save,
 - how its option names differ from Helix's, so `helix/` and `mitos/` can't share
   files,
 - what to check after each `brew upgrade mitos` (0.x, with breaking changes).

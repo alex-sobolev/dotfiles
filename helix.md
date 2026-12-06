@@ -7,44 +7,32 @@ see the main [README](README.md).
 ## Dependencies
 
 Unlike nvim (where Mason installs servers into its own data dir), Helix has **no
-package manager** — it just looks for the server binaries on `PATH`. So the
-JS/TS-related servers must be installed globally with npm.
-
-### Via brew
-
-Helix itself is in `Brewfile.helix` (the root `Brewfile` aggregates all the
-per-tool Brewfiles if you want everything):
+package manager** — it just looks for the server binaries on `PATH`. All of them
+come from brew, so they don't depend on the active nvm Node version (a global
+`npm i -g` lives under one nvm version and vanishes when you switch).
 
 ```sh
 brew bundle --file ~/dev/dotfiles/Brewfile.helix
 ```
 
-### Language servers (global npm installs)
+(The root `Brewfile` aggregates all the per-tool Brewfiles if you want
+everything.)
 
-You need Node on `PATH` first (installed via `nvm`, see the README). Then:
-
-```sh
-npm i -g typescript typescript-language-server vscode-langservers-extracted
-```
-
-| Package                       | Provides                                                | Used for                |
+| Server                        | Source                                                  | Used for                |
 | ----------------------------- | ------------------------------------------------------- | ----------------------- |
-| `typescript-language-server`  | `typescript-language-server`                            | js / ts / jsx / tsx     |
-| `typescript`                  | `tsserver` (required by typescript-language-server)     | js / ts / jsx / tsx     |
-| `vscode-langservers-extracted`| `vscode-json-language-server`, `vscode-html-language-server`, `vscode-css-language-server` | json / html / css |
-
-| Server (other languages)      | Source                                                  | Used for                |
-| ----------------------------- | ------------------------------------------------------- | ----------------------- |
+| `typescript-language-server`  | `Brewfile.helix`                                        | js / ts / jsx / tsx     |
+| `vscode-json-language-server`, `vscode-html-language-server`, `vscode-css-language-server` | `Brewfile.helix` (`vscode-langservers-extracted`) | json / html / css |
 | `rust-analyzer`               | `rustup component add rust-analyzer` (see README)       | rust                    |
 | `tombi`                       | `Brewfile.helix`                                        | toml                    |
 | `gopls`                       | `Brewfile.helix`                                        | go                      |
 | `golangci-lint-langserver`    | `Brewfile.helix` (with the `golangci-lint` it runs)     | go (lint)               |
 | `dlv`                         | `Brewfile.helix` (`delve`)                              | go (debug adapter)      |
 
-> **nvm gotcha:** a global `npm i -g` lives under the *active* Node version
-> (`~/.nvm/versions/node/vX.Y.Z/bin`). If you switch the default Node version with
-> nvm, the binaries vanish from `PATH` — re-run the `npm i -g …` line above under
-> the new version.
+> **TypeScript comes from the project.** `typescript-language-server` uses the
+> project's own `node_modules/typescript`. The brew formula pulls in brew's
+> `typescript` 7, which is native and has no `tsserver.js` to fall back on. So
+> JS/TS files in a folder without `typescript` installed get no TS server
+> ("Could not find a valid TypeScript installation"). Every TS project has it.
 
 Verify everything is found:
 

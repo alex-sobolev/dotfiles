@@ -4,16 +4,23 @@
 brew "mitos"
 
 # Language servers available via brew:
-brew "tombi"                    # TOML
-brew "gopls"                    # Go
-brew "golangci-lint"            # Go: linter binary the lint LSP shells out to
-brew "golangci-lint-langserver" # Go: golangci-lint LSP wrapper
+brew "tombi"                        # TOML
+brew "gopls"                        # Go
+brew "golangci-lint"                # Go: linter binary the lint LSP shells out to
+brew "golangci-lint-langserver"     # Go: golangci-lint LSP wrapper
+brew "typescript-language-server"   # JS/TS (uses the project's own typescript; pulls in typescript 7)
+brew "vscode-langservers-extracted" # eslint, json, css, html servers
+brew "tailwindcss-language-server"  # Tailwind class completion in JS/TS/Vue/Svelte
 
-# Formatter (on save for js/ts/css/html/markdown/svelte/vue):
-brew "prettierd"                # project-local prettier via a daemon; runs on brew node, not nvm
+# Formatter (on save for js/ts/css/html/markdown/svelte/vue/jsonc):
+brew "prettierd"                    # project-local prettier via a daemon; runs on brew node, not nvm
 
 # Debug adapters (DAP):
-brew "delve"                    # Go (provides the `dlv` binary)
+brew "delve"                        # Go (provides the `dlv` binary)
 
-# rust-analyzer is the one server not on brew:
+# emmet-language-server and fixjson aren't on brew. Install them with brew's
+# own npm, so nvm Node switches don't drop them:
+#   /opt/homebrew/opt/node/bin/npm i -g @olrtg/emmet-language-server fixjson
+#
+# rust-analyzer isn't on brew either:
 #   rustup component add rust-analyzer

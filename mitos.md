@@ -7,34 +7,53 @@ servers. For the general repo layout and install steps, see the main
 
 ## Dependencies
 
-### Via brew
-
-Mitos itself is in `Brewfile.mitos`, with the same brew language servers and
-debug adapter as Helix, plus `prettierd` for format on save (the root
-`Brewfile` aggregates all the per-tool Brewfiles if you want everything):
+Mitos has no package manager and looks for server binaries on `PATH`. None of
+them live under nvm, so a Node version switch can't remove them (a global
+`npm i -g` lives under one nvm version and vanishes when you switch):
 
 ```sh
 brew bundle --file ~/dev/dotfiles/Brewfile.mitos
+# not on brew: install with brew's own npm, which also lands in /opt/homebrew
+/opt/homebrew/opt/node/bin/npm i -g @olrtg/emmet-language-server fixjson
+rustup component add rust-analyzer
 ```
 
-### Language servers (global npm installs)
+(The root `Brewfile` aggregates all the per-tool Brewfiles if you want
+everything.)
 
-Same as Helix: Mitos has no package manager and looks for server binaries on
-`PATH`. Install the npm servers as described in
-[helix.md](helix.md#language-servers-global-npm-installs), including the nvm
-gotcha. `rust-analyzer` comes from `rustup component add rust-analyzer`.
+| Tool                            | Source                          | Used for                                  |
+| ------------------------------- | ------------------------------- | ----------------------------------------- |
+| `typescript-language-server`    | brew                            | js / ts / jsx / tsx                       |
+| `vscode-eslint-language-server` | brew (`vscode-langservers-extracted`) | eslint: js / ts / jsx / tsx / json / jsonc / vue / svelte / astro |
+| `vscode-json-language-server`, `vscode-css-language-server`, `vscode-html-language-server` | brew (`vscode-langservers-extracted`) | json / css / scss / html |
+| `tailwindcss-language-server`   | brew                            | Tailwind classes: js / ts / jsx / tsx / vue / svelte |
+| `emmet-language-server`         | brew's npm                      | Emmet: js / ts / jsx / tsx / css / scss / vue / svelte |
+| `prettierd`                     | brew                            | format: js / ts / css / html / markdown / vue / svelte / jsonc |
+| `fixjson`                       | brew's npm                      | format: json                              |
+| `tombi`, `gopls`, `golangci-lint-langserver`, `dlv` | brew      | toml / go (same as Helix)                 |
+| `rust-analyzer`                 | rustup                          | rust                                      |
 
-> **`tsc` gotcha:** for js / ts / jsx / tsx, Mitos tries `tsc --lsp` before
-> `typescript-language-server`. Only TypeScript 7+ has `--lsp`, so with the
-> global `typescript` 6.x from npm, Mitos would pick `tsc`, fail to start it, and
-> leave JS/TS without a server. `mitos/languages.toml` pins
-> `typescript-language-server` for those four languages. Remove it from the pin
-> to switch to `tsc` once the global TypeScript is 7+.
+The server sets per filetype mirror nvim's (`nvim/lua/servers/`).
 
-Verify everything is found:
+> **TypeScript comes from the project.** `typescript-language-server` uses the
+> project's own `node_modules/typescript`. The brew formula pulls in brew's
+> `typescript` 7, which is native and has no `tsserver.js` to fall back on. So
+> JS/TS files in a folder without `typescript` installed get no TS server
+> ("Could not find a valid TypeScript installation"). Every TS project has it,
+> and eslint and prettierd still work there.
+
+> **`tsc` vs typescript-language-server:** for js / ts / jsx / tsx, Mitos
+> prefers `tsc --lsp`, and brew's `tsc` 7 has it. But it type-checks with
+> TypeScript 7 whatever the project uses, so `mitos/languages.toml` pins
+> `typescript-language-server`, which uses the project's version.
+
+Verify everything is found (run it inside a JS project to see eslint, since it
+only starts where there's an eslint config):
 
 ```sh
 ms --health typescript --summary
+ms --health json --summary
+ms --health css --summary
 ms --health rust --summary
 ms --health go --summary
 ms --health toml --summary
@@ -47,16 +66,21 @@ value shows up as "Configuration file malformed".
 
 Unlike Helix, Mitos can run LSP code actions on save, so this works the way it
 does in nvim. It's configured in [`mitos/languages.toml`](mitos/languages.toml)
-and uses `vscode-eslint-language-server` (from the npm install above):
+and uses `vscode-eslint-language-server`, on the same filetypes as nvim: js / ts /
+jsx / tsx / json / jsonc / vue / svelte / astro. JSON is included for rules like
+i18n-json's sorted keys.
 
 - **Per-project eslint**: the server starts only when the LSP root (the
   outermost `package.json` folder) has an `eslint.config.*` or `.eslintrc*`
   (`required-root-patterns`). It resolves each project's local `eslint` and
   config from `node_modules`. In other projects it doesn't start, and saves are
   unchanged.
-- **Fix on save**: js / ts / jsx / tsx set
+- **Fix on save**: those filetypes set
   `code-actions-on-save = ["source.fixAll.eslint"]`, so every `:w` applies
   eslint's fixes before writing. A slow or failed fix doesn't block the save.
+- **Monorepos**: unlike nvim, which looks for the eslint config upward from the
+  file, Mitos checks only the outermost `package.json` folder. A config that
+  exists only inside a sub-package doesn't start eslint.
 
 Two Mitos quirks the config works around:
 
@@ -81,8 +105,17 @@ file with a fixable error and run `:w`. The eslint server's errors are in
 Prettier runs through `prettierd` (from `Brewfile.mitos`) as the `formatter`
 for js / ts / jsx / tsx / css / html / markdown / svelte / vue. Those are the
 filetypes nvim's efm runs `prettier_d` on, with the same
-`--config-precedence=prefer-file`. JSON keeps Mitos's built-in formatting (nvim
-uses `fixjson` there).
+`--config-precedence=prefer-file`.
+
+JSON files are handled like this:
+
+- **json** uses `fixjson`, as in nvim. It also fixes trailing commas.
+- **jsonc** (Mitos puts `tsconfig*.json`, `.eslintrc.json` and `.vscode/*.json`
+  here) uses prettierd, because `fixjson` deletes comments. nvim does the same,
+  with the same jsonc file list.
+- **The json server's own formatter is off** (`except-features = ["format"]`).
+  It strips the final newline, and Mitos would fall back to it if the formatter
+  failed.
 
 On `:w`, the order is eslint fixes, then prettierd, then the write. That's the
 same order as nvim (`LspEslintFixAll`, then efm).
@@ -104,6 +137,20 @@ The args use `%{file_path_absolute}`, which Mitos fills in with the buffer's
 path. prettierd needs the path to pick the parser and find the project config.
 If prettierd fails or times out (20s by default), the file is still saved
 without formatting.
+
+## Tailwind, Emmet and trailing whitespace
+
+- **Tailwind** (`tailwindcss-ls`) runs alongside ts-ls in js / ts / jsx / tsx /
+  vue / svelte, as in nvim, and completes classes inside `className`. In
+  projects without Tailwind it starts but does nothing. Mitos filters
+  completions by the text after the last `-`, so typing `bg-re` filters on `re`.
+  Keep typing to narrow the list.
+- **Emmet** (`emmet-language-server`) offers abbreviations as completions
+  (`m10` gives `margin: 10px;` in CSS) in js / ts / jsx / tsx / css / scss / vue /
+  svelte, the same filetypes as nvim.
+- **Trailing whitespace** is trimmed on every save
+  (`[editor.files.save] trim-trailing-whitespace` in `config.toml`), like
+  `mini.trailspace` in nvim.
 
 ## Differences from the Helix config
 

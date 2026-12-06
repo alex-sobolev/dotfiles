@@ -88,25 +88,25 @@ workingDirectory = { mode = "location" }
 # failed prettierd leaves the file as typed, which matches nvim.
 [[language]]
 name = "javascript"
-language-servers = ["vscode-eslint-language-server", { name = "typescript-language-server", except-features = ["format"] }]
+language-servers = ["vscode-eslint-language-server", { name = "typescript-language-server", except-features = ["format"] }, "tailwindcss-ls", "emmet-language-server"]
 code-actions-on-save = ["source.fixAll.eslint"]
 formatter = { command = "prettierd", args = ["%{file_path_absolute}", "--config-precedence=prefer-file"] }
 
 [[language]]
 name = "typescript"
-language-servers = ["vscode-eslint-language-server", { name = "typescript-language-server", except-features = ["format"] }]
+language-servers = ["vscode-eslint-language-server", { name = "typescript-language-server", except-features = ["format"] }, "tailwindcss-ls", "emmet-language-server"]
 code-actions-on-save = ["source.fixAll.eslint"]
 formatter = { command = "prettierd", args = ["%{file_path_absolute}", "--config-precedence=prefer-file"] }
 
 [[language]]
 name = "tsx"
-language-servers = ["vscode-eslint-language-server", { name = "typescript-language-server", except-features = ["format"] }]
+language-servers = ["vscode-eslint-language-server", { name = "typescript-language-server", except-features = ["format"] }, "tailwindcss-ls", "emmet-language-server"]
 code-actions-on-save = ["source.fixAll.eslint"]
 formatter = { command = "prettierd", args = ["%{file_path_absolute}", "--config-precedence=prefer-file"] }
 
 [[language]]
 name = "jsx"
-language-servers = ["vscode-eslint-language-server", { name = "typescript-language-server", except-features = ["format"] }]
+language-servers = ["vscode-eslint-language-server", { name = "typescript-language-server", except-features = ["format"] }, "tailwindcss-ls", "emmet-language-server"]
 code-actions-on-save = ["source.fixAll.eslint"]
 formatter = { command = "prettierd", args = ["%{file_path_absolute}", "--config-precedence=prefer-file"] }
 
@@ -116,6 +116,7 @@ formatter = { command = "prettierd", args = ["%{file_path_absolute}", "--config-
 # (nvim uses fixjson there).
 [[language]]
 name = "css"
+language-servers = ["vscode-css-language-server", "emmet-language-server"]
 formatter = { command = "prettierd", args = ["%{file_path_absolute}", "--config-precedence=prefer-file"] }
 
 [[language]]
@@ -128,8 +129,39 @@ formatter = { command = "prettierd", args = ["%{file_path_absolute}", "--config-
 
 [[language]]
 name = "svelte"
+language-servers = ["vscode-eslint-language-server", "svelteserver", "tailwindcss-ls", "emmet-language-server"]
+code-actions-on-save = ["source.fixAll.eslint"]
 formatter = { command = "prettierd", args = ["%{file_path_absolute}", "--config-precedence=prefer-file"] }
 
 [[language]]
 name = "vue"
+language-servers = ["vscode-eslint-language-server", "vuels", "tailwindcss-ls", "emmet-language-server"]
+code-actions-on-save = ["source.fixAll.eslint"]
 formatter = { command = "prettierd", args = ["%{file_path_absolute}", "--config-precedence=prefer-file"] }
+
+# eslint also lints and fixes JSON (rules like i18n-json's sorted keys) and
+# astro, matching the filetypes nvim attaches it to. JSON is then formatted
+# with fixjson, as in nvim. jsonc (tsconfig.json, .vscode/*.json, ...) uses
+# prettierd instead, because fixjson deletes comments. The json server's own
+# formatter is off: it strips the final newline, and Mitos falls back to it
+# when the formatter fails.
+[[language]]
+name = "json"
+language-servers = ["vscode-eslint-language-server", { name = "vscode-json-language-server", except-features = ["format"] }]
+code-actions-on-save = ["source.fixAll.eslint"]
+formatter = { command = "fixjson" }
+
+[[language]]
+name = "jsonc"
+language-servers = ["vscode-eslint-language-server", { name = "vscode-json-language-server", except-features = ["format"] }]
+code-actions-on-save = ["source.fixAll.eslint"]
+formatter = { command = "prettierd", args = ["%{file_path_absolute}", "--config-precedence=prefer-file"] }
+
+[[language]]
+name = "astro"
+language-servers = ["vscode-eslint-language-server", "astro-ls"]
+code-actions-on-save = ["source.fixAll.eslint"]
+
+[[language]]
+name = "scss"
+language-servers = ["vscode-css-language-server", "emmet-language-server"]

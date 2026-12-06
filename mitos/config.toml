@@ -55,3 +55,6 @@ C-p = ':sh case "%{buffer_name}" in /*) echo "%{buffer_name}";; *) echo "${PWD##
 # so re-check it if a Mitos upgrade adds something there.
 [keys.normal.space]
 t = ":toggle lsp.inlay-hints.enable"
+
+[editor.files.save]
+trim-trailing-whitespace = true

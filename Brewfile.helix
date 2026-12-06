@@ -4,13 +4,15 @@
 brew "helix"
 
 # Language servers available via brew:
-brew "tombi"                    # TOML
-brew "gopls"                    # Go
-brew "golangci-lint"            # Go: linter binary the lint LSP shells out to
-brew "golangci-lint-langserver" # Go: golangci-lint LSP wrapper
+brew "tombi"                        # TOML
+brew "gopls"                        # Go
+brew "golangci-lint"                # Go: linter binary the lint LSP shells out to
+brew "golangci-lint-langserver"     # Go: golangci-lint LSP wrapper
+brew "typescript-language-server"   # JS/TS (uses the project's own typescript; pulls in typescript 7)
+brew "vscode-langservers-extracted" # json, css, html servers
 
 # Debug adapters (DAP):
-brew "delve"                    # Go (provides the `dlv` binary)
+brew "delve"                        # Go (provides the `dlv` binary)
 
 # rust-analyzer is the one server not on brew:
 #   rustup component add rust-analyzer
