@@ -23,7 +23,7 @@ and are symlinked into `~/.config/` so each app finds them.
 ├── README.md
 ├── nvim.md      (Neovim-specific docs: system deps, Mason packages, efm tools)
 ├── helix.md     (Helix-specific docs: language servers, themes)
-└── mitos.md     (Mitos-specific docs: tsc gotcha, Helix differences, upgrading)
+└── mitos.md     (Mitos-specific docs: eslint + prettier on save, tsc gotcha, upgrading)
 ```
 
 ## What's in here
@@ -122,6 +122,9 @@ All Mitos-specific docs live in **[mitos.md](mitos.md)**:
 
 - the language servers (same as Helix) and the `tsc` vs
   `typescript-language-server` pin,
+- the eslint setup (per-project eslint resolution + fix on save, which Helix
+  can't do),
+- Prettier on save via `prettierd` (same filetypes and order as nvim),
 - how its option names differ from Helix's, so `helix/` and `mitos/` can't share
   files,
 - what to check after each `brew upgrade mitos` (0.x, with breaking changes).
@@ -132,7 +135,7 @@ Two tracked files, both JSONC (comments and trailing commas are fine):
 
 - **`zed/settings.json`** — editor settings. JS/TS format-on-save runs Prettier
   then applies ESLint fixes, driven by each project's own `eslint.config.js` /
-  `.prettierrc.json` (same arrangement as the nvim config).
+  `.prettierrc.json` (same arrangement as the nvim and Mitos configs).
 - **`zed/keymap.json`** — keybindings (`shift-enter` in the terminal, `ctrl-w`
   pane navigation in docks).
 

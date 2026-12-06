@@ -53,21 +53,83 @@ args = ["lsp"]
 name = "toml"
 language-servers = ["tombi"]
 
+# Start eslint only in projects with an eslint config, like nvim does. The
+# check runs in the LSP root (the outermost package.json in a monorepo).
+[language-server.vscode-eslint-language-server]
+required-root-patterns = ["eslint.config.{js,mjs,cjs,ts,mts,cts}", ".eslintrc", ".eslintrc.{js,cjs,json,yaml,yml}"]
+
+# The server dereferences `experimental` and `codeActionOnSave` without
+# defaults, and Mitos's built-in config sets neither, so diagnostics and the
+# fix-all action crash with "Cannot read properties of undefined". Same merge
+# caveat as rust-analyzer: this table replaces the built-in one, so its other
+# values are restated.
+[language-server.vscode-eslint-language-server.config]
+validate = "on"
+run = "onType"
+rulesCustomizations = []
+nodePath = ""
+problems = { shortenToSingleLine = false }
+experimental = {}
+codeActionOnSave = { enable = true, mode = "all" }
+codeAction = { disableRuleComment = { enable = true, location = "separateLine" }, showDocumentation = { enable = true } }
+workingDirectory = { mode = "location" }
+
 # Mitos tries `tsc --lsp` first, which only exists in TypeScript 7+. With the
 # global TypeScript 6 from npm it fails and JS/TS get no server, so pin
 # typescript-language-server.
+# eslint must come first: code-actions-on-save goes only to the first server
+# with code actions, and ts-ls ignores source.fixAll.eslint. Hover, definitions
+# and the rest still come from ts-ls, since eslint doesn't provide them. In
+# projects without an eslint config, eslint doesn't start and saves are
+# unchanged.
+# On save: eslint fixes first, then prettierd (see the prettierd note below).
+# ts-ls has `format` disabled: when prettierd is missing or fails, Mitos falls
+# back to ts-ls formatting, which reformats in its own style. Without it, a
+# failed prettierd leaves the file as typed, which matches nvim.
 [[language]]
 name = "javascript"
-language-servers = ["typescript-language-server"]
+language-servers = ["vscode-eslint-language-server", { name = "typescript-language-server", except-features = ["format"] }]
+code-actions-on-save = ["source.fixAll.eslint"]
+formatter = { command = "prettierd", args = ["%{file_path_absolute}", "--config-precedence=prefer-file"] }
 
 [[language]]
 name = "typescript"
-language-servers = ["typescript-language-server"]
+language-servers = ["vscode-eslint-language-server", { name = "typescript-language-server", except-features = ["format"] }]
+code-actions-on-save = ["source.fixAll.eslint"]
+formatter = { command = "prettierd", args = ["%{file_path_absolute}", "--config-precedence=prefer-file"] }
 
 [[language]]
 name = "tsx"
-language-servers = ["typescript-language-server"]
+language-servers = ["vscode-eslint-language-server", { name = "typescript-language-server", except-features = ["format"] }]
+code-actions-on-save = ["source.fixAll.eslint"]
+formatter = { command = "prettierd", args = ["%{file_path_absolute}", "--config-precedence=prefer-file"] }
 
 [[language]]
 name = "jsx"
-language-servers = ["typescript-language-server"]
+language-servers = ["vscode-eslint-language-server", { name = "typescript-language-server", except-features = ["format"] }]
+code-actions-on-save = ["source.fixAll.eslint"]
+formatter = { command = "prettierd", args = ["%{file_path_absolute}", "--config-precedence=prefer-file"] }
+
+# prettierd formats on save, like efm's prettier_d in nvim (same filetypes and
+# --config-precedence). It uses the project's local prettier and config, or
+# prettier's defaults when there's none. JSON keeps the built-in formatting
+# (nvim uses fixjson there).
+[[language]]
+name = "css"
+formatter = { command = "prettierd", args = ["%{file_path_absolute}", "--config-precedence=prefer-file"] }
+
+[[language]]
+name = "html"
+formatter = { command = "prettierd", args = ["%{file_path_absolute}", "--config-precedence=prefer-file"] }
+
+[[language]]
+name = "markdown"
+formatter = { command = "prettierd", args = ["%{file_path_absolute}", "--config-precedence=prefer-file"] }
+
+[[language]]
+name = "svelte"
+formatter = { command = "prettierd", args = ["%{file_path_absolute}", "--config-precedence=prefer-file"] }
+
+[[language]]
+name = "vue"
+formatter = { command = "prettierd", args = ["%{file_path_absolute}", "--config-precedence=prefer-file"] }
