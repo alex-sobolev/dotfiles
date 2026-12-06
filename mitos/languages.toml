@@ -12,17 +12,17 @@ chainingHints.enable = false     # intermediate types in method chains
 closingBraceHints.enable = false # `// fn foo` after long closing braces
 bindingModeHints.enable = false  # `ref`/`mut` hints in patterns
 
-# Helix sets this by default, but a user `config` table replaces the built-in
+# Mitos sets this by default, but a user `config` table replaces the built-in
 # one wholesale instead of merging into it, so it has to be repeated here.
 [language-server.rust-analyzer.config.files]
 watcher = "server"
 
 # typescript-language-server inlay hint tuning.
-# Helix's defaults enable all seven hint categories, and tsserver — unlike
+# Mitos's defaults enable all seven hint categories, and tsserver — unlike
 # rust-analyzer, which caps hints at `inlayHints.maxLength` (25 chars) — has no
 # truncation option. So inferred types print in full and the only lever is
 # choosing which categories to emit.
-# Same merge caveat as above: this replaces Helix's whole `config` table for
+# Same merge caveat as above: this replaces Mitos's whole `config` table for
 # this server, so `hostInfo` has to be restated.
 [language-server.typescript-language-server.config]
 hostInfo = "mitos"
@@ -52,3 +52,22 @@ args = ["lsp"]
 [[language]]
 name = "toml"
 language-servers = ["tombi"]
+
+# Mitos tries `tsc --lsp` first, which only exists in TypeScript 7+. With the
+# global TypeScript 6 from npm it fails and JS/TS get no server, so pin
+# typescript-language-server.
+[[language]]
+name = "javascript"
+language-servers = ["typescript-language-server"]
+
+[[language]]
+name = "typescript"
+language-servers = ["typescript-language-server"]
+
+[[language]]
+name = "tsx"
+language-servers = ["typescript-language-server"]
+
+[[language]]
+name = "jsx"
+language-servers = ["typescript-language-server"]

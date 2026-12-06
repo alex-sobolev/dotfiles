@@ -1,6 +1,6 @@
 # dotfiles
 
-My personal dotfiles — configs for Neovim, Helix, Zed, and Ghostty.
+My personal dotfiles — configs for Neovim, Helix, Mitos, Zed, and Ghostty.
 
 This is a normal git repo: the config files live **right here** in the repo,
 and are symlinked into `~/.config/` so each app finds them.
@@ -9,18 +9,21 @@ and are symlinked into `~/.config/` so each app finds them.
 ~/dev/dotfiles/
 ├── nvim/        ->  ~/.config/nvim
 ├── helix/       ->  ~/.config/helix
+├── mitos/       ->  ~/.config/mitos
 ├── ghostty/     ->  ~/.config/ghostty
 ├── zed/         ->  ~/.config/zed
 ├── install.sh        (creates those symlinks; takes app names as args)
 ├── Brewfile          (aggregator: installs all of the below)
 ├── Brewfile.nvim     (nvim-only brew deps)
 ├── Brewfile.helix    (helix-only brew deps)
+├── Brewfile.mitos    (mitos-only brew deps)
 ├── Brewfile.ghostty  (ghostty-only brew deps: the font)
 ├── Brewfile.zed      (zed-only brew deps: the font)
 ├── .gitignore
 ├── README.md
 ├── nvim.md      (Neovim-specific docs: system deps, Mason packages, efm tools)
-└── helix.md     (Helix-specific docs: language servers, eslint auto-fix setup)
+├── helix.md     (Helix-specific docs: language servers, themes)
+└── mitos.md     (Mitos-specific docs: tsc gotcha, Helix differences, upgrading)
 ```
 
 ## What's in here
@@ -29,6 +32,7 @@ and are symlinked into `~/.config/` so each app finds them.
 | ----------- | ---------- | -------------------------------------------------- |
 | **Neovim**  | `nvim/`    | `lazy.nvim`; plugin versions pinned in `lazy-lock.json` — details in [nvim.md](nvim.md) |
 | **Helix**   | `helix/`   | `config.toml`, `languages.toml`, custom `themes/` — details in [helix.md](helix.md) |
+| **Mitos**   | `mitos/`   | Helix fork (`ms`); same layout as `helix/`, migrated to Mitos option names — details in [mitos.md](mitos.md) |
 | **Zed**     | `zed/`     | `settings.json`, `keymap.json`; editor extensions auto-install via `auto_install_extensions` |
 | **Ghostty** | `ghostty/` | terminal config (`config`)                         |
 
@@ -47,6 +51,7 @@ names as arguments:
 ```sh
 brew bundle --file Brewfile.nvim  && ./install.sh nvim      # just Neovim
 brew bundle --file Brewfile.helix && ./install.sh helix     # just Helix
+brew bundle --file Brewfile.mitos && ./install.sh mitos     # just Mitos
 brew bundle --file Brewfile.ghostty && ./install.sh ghostty # just Ghostty (font)
 brew bundle --file Brewfile.zed   && ./install.sh zed       # just Zed (font)
 ```
@@ -55,8 +60,9 @@ brew bundle --file Brewfile.zed   && ./install.sh zed       # just Zed (font)
 
 - **brew tools** — leaf CLI binaries the configs shell out to (`tree-sitter-cli`,
   `fzf`, `ripgrep`, `fd`, linters/formatters, …). They're split per tool:
-  `Brewfile.nvim` (most of them), `Brewfile.helix`, `Brewfile.ghostty`,
-  `Brewfile.zed` — the root `Brewfile` just includes all four, so plain
+  `Brewfile.nvim` (most of them), `Brewfile.helix`, `Brewfile.mitos`,
+  `Brewfile.ghostty`, `Brewfile.zed` — the root `Brewfile` just includes all
+  five, so plain
   `brew bundle` still installs everything.
 - **node / rust** — deliberately **not** in the Brewfile; install via your own
   version manager (`nvm`, `rustup`).
@@ -108,7 +114,17 @@ All nvim-specific docs live in **[nvim.md](nvim.md)**:
 All Helix-specific docs live in **[helix.md](helix.md)**:
 
 - the language servers it expects on `PATH` and how to install them (`npm i -g …`),
-- the eslint setup (per-project eslint resolution + auto-fix on save).
+- why there is no ESLint / Prettier setup (JS/TS linting lives in nvim).
+
+## Mitos
+
+All Mitos-specific docs live in **[mitos.md](mitos.md)**:
+
+- the language servers (same as Helix) and the `tsc` vs
+  `typescript-language-server` pin,
+- how its option names differ from Helix's, so `helix/` and `mitos/` can't share
+  files,
+- what to check after each `brew upgrade mitos` (0.x, with breaking changes).
 
 ## Zed
 
@@ -116,7 +132,7 @@ Two tracked files, both JSONC (comments and trailing commas are fine):
 
 - **`zed/settings.json`** — editor settings. JS/TS format-on-save runs Prettier
   then applies ESLint fixes, driven by each project's own `eslint.config.js` /
-  `.prettierrc.json` (same arrangement as the nvim and Helix configs).
+  `.prettierrc.json` (same arrangement as the nvim config).
 - **`zed/keymap.json`** — keybindings (`shift-enter` in the terminal, `ctrl-w`
   pane navigation in docks).
 
@@ -164,7 +180,7 @@ let the machine layer its own changes on top.
 
 The usual trick is an **untracked** local file the app loads if present — but
 that only works where the config format can express "load this, and carry on if
-it's missing". Two of these four can:
+it's missing". Two of these five can:
 
 - **Ghostty** — `config-file = ?local` (already in `ghostty/config`); just create
   an untracked `~/.config/ghostty/local`. The `?` makes it optional, and it's
@@ -173,10 +189,11 @@ it's missing". Two of these four can:
   untracked `nvim/lua/local.lua`; `pcall` swallows the error when it's absent.
   See [nvim.md](nvim.md#per-machine-overrides).
 
-The other two have no include directive, so a gitignored `local` file would
+The other three have no include directive, so a gitignored `local` file would
 simply never be read:
 
-- **Helix** — nothing available; `config.toml` is plain TOML with no include.
+- **Helix** and **Mitos** — nothing available; `config.toml` is plain TOML with no
+  include.
 - **Zed** — `settings.json` can't include a file either, but it does have
   **settings profiles**: named override bundles that live in the shared config
   and are switched on per machine via `settings profile selector: toggle`.
@@ -200,11 +217,11 @@ simply never be read:
   Zed describes profiles as *temporarily* applied, so confirm the toggle
   survives a restart before relying on it for something permanent.
 
-For Helix, or for Zed if profiles don't stick, the fallback is an uncommitted
-local edit — change the value and skip that hunk with `git add -p`. It works,
-but the file stays permanently dirty on that machine and `git pull` will refuse
-to merge upstream changes to it until you stash, so prefer a profile where one
-will do.
+For Helix and Mitos, or for Zed if profiles don't stick, the fallback is an
+uncommitted local edit — change the value and skip that hunk with `git add -p`.
+It works, but the file stays permanently dirty on that machine and `git pull`
+will refuse to merge upstream changes to it until you stash, so prefer a profile
+where one will do.
 
 ## License
 

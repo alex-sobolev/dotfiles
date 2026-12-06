@@ -1,8 +1,8 @@
 # Helix setup
 
 Everything Helix-specific lives here: the language servers `languages.toml` expects
-on `PATH`, how to install them, and how the eslint auto-fix-on-save setup works.
-For the general repo layout and install steps, see the main [README](README.md).
+on `PATH` and how to install them. For the general repo layout and install steps,
+see the main [README](README.md).
 
 ## Dependencies
 
@@ -31,11 +31,15 @@ npm i -g typescript typescript-language-server vscode-langservers-extracted
 | ----------------------------- | ------------------------------------------------------- | ----------------------- |
 | `typescript-language-server`  | `typescript-language-server`                            | js / ts / jsx / tsx     |
 | `typescript`                  | `tsserver` (required by typescript-language-server)     | js / ts / jsx / tsx     |
-| `vscode-langservers-extracted`| `vscode-eslint-language-server`, `vscode-json-language-server` (+ html/css servers) | eslint (lint + fix), json |
+| `vscode-langservers-extracted`| `vscode-json-language-server`, `vscode-html-language-server`, `vscode-css-language-server` | json / html / css |
 
 | Server (other languages)      | Source                                                  | Used for                |
 | ----------------------------- | ------------------------------------------------------- | ----------------------- |
 | `rust-analyzer`               | `rustup component add rust-analyzer` (see README)       | rust                    |
+| `tombi`                       | `Brewfile.helix`                                        | toml                    |
+| `gopls`                       | `Brewfile.helix`                                        | go                      |
+| `golangci-lint-langserver`    | `Brewfile.helix` (with the `golangci-lint` it runs)     | go (lint)               |
+| `dlv`                         | `Brewfile.helix` (`delve`)                              | go (debug adapter)      |
 
 > **nvm gotcha:** a global `npm i -g` lives under the *active* Node version
 > (`~/.nvm/versions/node/vX.Y.Z/bin`). If you switch the default Node version with
@@ -52,21 +56,19 @@ hx --health json
 
 Each should show ✓ for its server binaries.
 
-## ESLint: per-project resolution + auto-fix on save
+## ESLint / Prettier: not configured
 
-Configured in [`helix/languages.toml`](helix/languages.toml). Same engine as
-VSCode and our nvim setup (`vscode-eslint-language-server`):
+Helix has no ESLint or Prettier setup. JS/TS linting and fix-on-save live in
+nvim (see [nvim.md](nvim.md)). `helix/languages.toml` only tunes
+`typescript-language-server` inlay hints, with Helix's default formatting.
 
-- **Per-project eslint** — the server resolves each project's *local* `eslint` and
-  flat config from `node_modules` automatically, so it's monorepo/pnpm friendly.
-  Nothing eslint-related needs to be installed globally beyond the server itself.
-- **Auto-fix on save** — Helix has no "code actions on save", so we use a trick:
-  the eslint server is configured with `format = true`, which makes LSP *formatting*
-  run `eslint --fix`. The other servers (`typescript-language-server`,
-  `vscode-json-language-server`) have the `format` feature excluded, and
-  `auto-format = true` on each language then runs eslint's fix on every `:w`.
+An earlier setup ran `eslint --fix` on save through the eslint server's LSP
+formatting, with Prettier for JSON/HTML/Astro/Vue/Svelte. It was removed in
+`0078524`. `git show ca60560` has it if you want it back.
 
 ## Theme
 
-A custom `kanagawa-noitalic` theme lives in `helix/themes/` and is picked up
-automatically once `./install.sh` symlinks `helix/` into `~/.config/helix`.
+Custom `-noitalic` variants of five built-in themes live in `helix/themes/`:
+`kanagawa` (the active one), `ayu_mirage`, `catppuccin_macchiato`,
+`jetbrains_dark` and `tokyonight_storm`. Each `inherits` its base theme and is
+picked up once `./install.sh` symlinks `helix/` into `~/.config/helix`.
