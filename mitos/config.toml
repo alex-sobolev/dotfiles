@@ -1,0 +1,57 @@
+theme = "kanagawa-noitalic"
+
+[editor]
+line-number = "relative"
+
+[editor.lsp.inlay-hints]
+enable = true
+
+[editor.diagnostics.inline]
+cursor-line = "warning"
+
+[editor.diagnostics.end-of-line]
+severity = "hint"
+
+[editor.bufferline]
+show = "multiple"
+
+[editor.cursor.shape]
+insert = "bar"
+normal = "block"
+select = "underline"
+
+[editor.completion]
+trigger-delay = 5
+
+[editor.clipboard]
+default-yank-register = "+"
+
+[editor.indent-guides]
+render = true
+
+[editor.file-picker]
+hidden = false
+
+[editor.statusline]
+left = ["mode", "spinner", "spacer", "branch", "file-name", "file-modification-indicator", "read-only-indicator"]
+right = ["file-type", "spacer", "separator", "spacer", "file-encoding", "file-line-ending", "spacer", "separator", "spacer", "position", "position-percentage"]
+
+[editor.statusline.mode]
+color = true
+
+[editor.mouse]
+enable = true
+
+[editor.cursor]
+highlight-line = true
+
+[keys.normal]
+esc = ["collapse_selection", "keep_primary_selection"]
+# Copy the current file's path, starting from the working directory name.
+# Files outside the working directory expand to an absolute path already, so copy those as-is.
+C-p = ':sh case "%{buffer_name}" in /*) echo "%{buffer_name}";; *) echo "${PWD##*/}/%{buffer_name}";; esac | tr -d "\n" | pbcopy'
+
+# Pull the trimmed-back inlay hints up on demand. `space t` is unbound upstream,
+# so re-check it if a Mitos upgrade adds something there.
+[keys.normal.space]
+t = ":toggle lsp.inlay-hints.enable"
