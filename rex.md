@@ -44,7 +44,7 @@ Rex update. On a new machine, set them by hand:
 
 | Setting                      | Value                          | plist key (`Workspace.…`)        |
 | ---------------------------- | ------------------------------ | -------------------------------- |
-| Terminal font                | `JetBrainsMono Nerd Font Mono` | `terminalFontName`               |
+| Terminal font                | `JetBrainsMono Nerd Font`      | `terminalFontName`               |
 | Font size                    | 17                             | `terminalFontPointSize`          |
 | Ligatures                    | off                            | `terminalAllowsLigatures`        |
 | Font smoothing               | on                             | `terminalFontSmoothing`          |
@@ -56,8 +56,9 @@ Rex update. On a new machine, set them by hand:
 | Tabs                         | vertical, sidebar on the left, collapsed | `tabStyle`, `sidebarPosition`, `sidebarCollapsed` |
 | App icon                     | Shell                          | `appIcon` = `shell`              |
 
-The font comes from `Brewfile.rex`, the same cask Ghostty uses (the "Mono"
-variant is in it).
+The font comes from `Brewfile.rex`, the same cask and family Ghostty uses. Pick
+`JetBrainsMono Nerd Font`, not the `Mono` entry. The two draw text the same, but
+`Mono` shrinks icons to one cell, which makes the Mitos file explorer icons tiny.
 
 ### Theme: Kanagawa Wave
 

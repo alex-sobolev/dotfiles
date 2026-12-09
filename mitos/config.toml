@@ -2,6 +2,7 @@ theme = "kanagawa-noitalic"
 
 [editor]
 line-number = "relative"
+icons = true
 
 [editor.lsp.inlay-hints]
 enable = true

@@ -214,3 +214,23 @@ rather than committing it.
 The same custom `-noitalic` themes as Helix live in `mitos/themes/`. Each one
 inherits a theme bundled with Mitos and is picked up once `./install.sh`
 symlinks `mitos/` into `~/.config/mitos`.
+
+## File explorer icons
+
+`[editor] icons = true` turns on Nerd Font icons in the file explorer sidebar
+(`Ctrl-e`), the pickers and the status line. The glyphs need a Nerd Font in the
+terminal. Rex uses `JetBrainsMono Nerd Font` from `Brewfile.rex` (see
+[rex.md](rex.md)).
+
+The setting also changes how the sidebar handles long names. With icons off, a
+row too long for the panel is trimmed from its left edge, indentation included,
+so it falls out of line with its siblings. With icons on, the indent and icon
+stay in place and only the name is shortened with a leading `…`. To see full
+names, widen the sidebar with `Ctrl-w r`, then `l`, then `Enter`. There is no
+config key for its width.
+
+Mitos 0.3.0 has no settings for anything else about the sidebar: no tree
+guide lines, no dimming of ignored files, no merging of single-child folders,
+no theme scopes of its own. `[editor.file-explorer]` only filters which files
+are listed. For example, `git-ignore = true` hides `target/` instead of
+dimming it.

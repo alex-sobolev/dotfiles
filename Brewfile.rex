@@ -4,4 +4,4 @@
 # Rex (the terminal app itself) is intentionally NOT installed here — install it
 # yourself, via brew or a direct download. See README "Terminal: Rex".
 
-cask "font-jetbrains-mono-nerd-font"   # Rex terminal font `JetBrainsMono Nerd Font Mono`
+cask "font-jetbrains-mono-nerd-font"   # Rex terminal font `JetBrainsMono Nerd Font`

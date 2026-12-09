@@ -106,8 +106,8 @@ Or download it from <https://www.superlogical.com/rex>. The `rex/` config
 
 Most Rex settings live in its Settings window, not in a file, so they can't be
 symlinked. [rex.md](rex.md) has the checklist to set them by hand, and how to
-import the Kanagawa Wave theme from Ghostty. Its font (`JetBrainsMono Nerd Font
-Mono`) comes from the same cask as Ghostty's and is in `Brewfile.rex`.
+import the Kanagawa Wave theme from Ghostty. Its font (`JetBrainsMono Nerd Font`,
+the same as Ghostty's) comes from the same cask and is in `Brewfile.rex`.
 
 ### Editor: Zed (install it yourself)
 
@@ -151,6 +151,8 @@ All Mitos-specific docs live in **[mitos.md](mitos.md)**:
 - Prettier on save via `prettierd`, and `fixjson` for JSON (same filetypes and
   order as nvim),
 - Tailwind and Emmet completion, and trailing-whitespace trimming on save,
+- Nerd Font file icons in the file explorer, and what else the sidebar can and
+  can't be configured to do,
 - how its option names differ from Helix's, so `helix/` and `mitos/` can't share
   files,
 - what to check after each `brew upgrade mitos` (0.x, with breaking changes).
