@@ -1,5 +1,10 @@
 theme = "kanagawa-noitalic"
 
+# Rex sets TERM=xterm-256color, which doesn't advertise curly underlines, so
+# Mitos falls back to straight ones. Rex does support them; force them on.
+[terminal]
+undercurl = true
+
 [editor]
 line-number = "relative"
 icons = true
@@ -7,11 +12,14 @@ icons = true
 [editor.lsp.inlay-hints]
 enable = true
 
+# Like nvim's `virtual_lines = { current_line = true }`: problems are only
+# underlined, and the full message shows below the line the cursor is on.
 [editor.diagnostics.inline]
-cursor-line = "warning"
+cursor-line = "hint"
+other-lines = "disable"
 
 [editor.diagnostics.end-of-line]
-severity = "hint"
+severity = "disable"
 
 [editor.bufferline]
 show = "multiple"
