@@ -15,15 +15,6 @@
     },
   },
   {
-    "context": "Editor",
-    "bindings": {
-      // Helix's move_parent_node_start/end. Zed only binds these in helix mode
-      // (keymaps/vim.json), which doesn't load while vim_mode is false.
-      "alt-b": "editor::MoveToStartOfLargerSyntaxNode",
-      "alt-e": "editor::MoveToEndOfLargerSyntaxNode",
-    },
-  },
-  {
     "context": "(vim_mode == helix_normal || vim_mode == helix_select) && !menu",
     "bindings": {
       // Zed also binds plain `space` to "move right", so after 1s it gives up on
@@ -38,6 +29,13 @@
       // `space d` jumps to the next problem, which `]d` already does.
       "space d": "diagnostics::DeployCurrentFile",
       "space shift-d": "diagnostics::Deploy",
+      // Vim's S (clear the line and insert) leaks into helix mode. In Helix/Mitos it
+      // splits the selection by regex, which Zed has no action for.
+      "shift-s": null,
+      "space e": "project_panel::ToggleFocus",
+      // Custom keys from mitos/config.toml: toggle inlay hints, copy the file path.
+      "space t": "editor::ToggleInlayHints",
+      "ctrl-p": "workspace::CopyRelativePath",
     },
   },
   {
