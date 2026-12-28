@@ -85,7 +85,7 @@
   "preview_tabs": {
     "enable_preview_from_project_panel": false,
   },
-  "helix_mode": false,
+  "helix_mode": true,
   "vim_mode": false,
   "vim": {
     "toggle_relative_line_numbers": true,

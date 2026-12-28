@@ -23,4 +23,39 @@
       "alt-e": "editor::MoveToEndOfLargerSyntaxNode",
     },
   },
+  {
+    "context": "(vim_mode == helix_normal || vim_mode == helix_select) && !menu",
+    "bindings": {
+      // Zed also binds plain `space` to "move right", so after 1s it gives up on
+      // `space f` etc., runs that and closes the which-key menu. Unbinding it
+      // keeps the menu open until a key or esc, like Mitos.
+      "space": null,
+      // Vim's ZZ (save + close) and ZQ (close without saving). Not in Helix/Mitos,
+      // and too close to zz.
+      "shift-z shift-z": null,
+      "shift-z shift-q": null,
+      // Diagnostics lists, like Mitos: current file / whole project. Zed's default
+      // `space d` jumps to the next problem, which `]d` already does.
+      "space d": "diagnostics::DeployCurrentFile",
+      "space shift-d": "diagnostics::Deploy",
+    },
+  },
+  {
+    // Normal mode only: in select mode esc just returns to normal, as in Mitos.
+    "context": "VimControl && vim_mode == helix_normal && !menu && !BufferSearchBar",
+    "bindings": {
+      // Same as `esc` in mitos/config.toml: `,` (keep the primary cursor) and `;`
+      // (collapse the selection) in one press. The first action is Zed's default
+      // esc (clears counts); the last closes popups and diagnostics opened by `]d`.
+      "escape": [
+        "action::Sequence",
+        [
+          "vim::SwitchToHelixNormalMode",
+          "vim::HelixKeepNewestSelection",
+          "vim::HelixCollapseSelection",
+          "editor::Cancel",
+        ],
+      ],
+    },
+  },
 ]
