@@ -33,3 +33,7 @@ inherits = "kanagawa"
 "attribute" = "carpYellow"
 
 "ui.bufferline.active" = { fg = "oldWhite", bg = "waveBlue2", modifiers = ["bold"] }
+
+# Give the gutter the editor background (kanagawa uses the lighter sumiInk4), so
+# the space after the line numbers reads as padding instead of a wider strip.
+"ui.gutter" = { fg = "sumiInk6", bg = "sumiInk3" }
