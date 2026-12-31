@@ -33,8 +33,10 @@
       // splits the selection by regex, which Zed has no action for.
       "shift-s": null,
       "space e": "project_panel::ToggleFocus",
-      // Custom keys from mitos/config.toml: toggle inlay hints, copy the file path.
+      // Custom keys from mitos/config.toml: toggle inlay hints, toggle problem
+      // messages next to the code, copy the file path.
       "space t": "editor::ToggleInlayHints",
+      "space i": "editor::ToggleInlineDiagnostics",
       "ctrl-p": "workspace::CopyRelativePath",
     },
   },
